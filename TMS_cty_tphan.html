@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cấu trúc Tập đoàn Transimex (TMS)</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d1117;
+    --panel: #161b22;
+    --panel-2: #1c2128;
+    --border: #30363d;
+    --text: #e6edf3;
+    --text-dim: #8b949e;
+    --accent: #d4a14a;
+    --accent-2: #c8704c;
+    --parent: #d4a14a;
+    --subsidiary: #4e92d9;
+    --associate: #6fa572;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    min-height: 100vh;
+  }
+  body {
+    background-image:
+      radial-gradient(ellipse at 20% 10%, rgba(212, 161, 74, 0.08) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 90%, rgba(78, 146, 217, 0.06) 0%, transparent 50%);
+    padding: 24px 16px 60px;
+  }
+
+  .header {
+    text-align: center;
+    margin-bottom: 24px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .header h1 {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: clamp(22px, 4vw, 32px);
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+  .header h1 span {
+    color: var(--accent);
+    font-style: italic;
+  }
+  .header p {
+    color: var(--text-dim);
+    font-size: 12px;
+    margin-top: 6px;
+    letter-spacing: 0.3px;
+  }
+
+  .legend {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    margin-bottom: 32px;
+    flex-wrap: wrap;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+  .legend-dot {
+    width: 12px; height: 12px; border-radius: 3px;
+  }
+
+  .parent-row {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 8px;
+  }
+  .parent-card {
+    background: linear-gradient(135deg, rgba(212,161,74,0.18), rgba(212,161,74,0.05));
+    border: 2px solid var(--parent);
+    border-radius: 8px;
+    padding: 18px 32px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.25s;
+    box-shadow: 0 0 30px rgba(212,161,74,0.15);
+    max-width: 360px;
+  }
+  .parent-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 40px rgba(212,161,74,0.3);
+  }
+  .parent-card .ticker {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--parent);
+    letter-spacing: 2px;
+  }
+  .parent-card .name {
+    font-size: 11px;
+    color: var(--text);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-top: 2px;
+  }
+  .parent-card .capital {
+    font-size: 13px;
+    color: var(--accent);
+    margin-top: 8px;
+    font-weight: 500;
+  }
+
+  .connector-trunk {
+    width: 2px;
+    height: 32px;
+    background: var(--border);
+    margin: 0 auto;
+  }
+
+  .section { margin-top: 24px; }
+  .section-title {
+    text-align: center;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    color: var(--text-dim);
+    margin-bottom: 4px;
+    font-weight: 600;
+  }
+  .section-title.subsidiary { color: var(--subsidiary); }
+  .section-title.associate { color: var(--associate); }
+  .section-subtitle {
+    text-align: center;
+    font-size: 10px;
+    color: var(--text-dim);
+    margin-bottom: 20px;
+    font-style: italic;
+  }
+  .section-divider {
+    width: 60px;
+    height: 1px;
+    background: var(--border);
+    margin: 24px auto;
+  }
+
+  .children-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 14px;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 8px;
+  }
+
+  .child-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 14px 16px;
+    cursor: pointer;
+    transition: all 0.22s;
+    position: relative;
+    overflow: hidden;
+  }
+  .child-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+  .child-card.subsidiary { border-color: rgba(78,146,217,0.4); }
+  .child-card.subsidiary::before { background: var(--subsidiary); }
+  .child-card.associate { border-color: rgba(111,165,114,0.4); }
+  .child-card.associate::before { background: var(--associate); }
+
+  .child-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--accent);
+  }
+  .child-card.subsidiary:hover { box-shadow: 0 6px 20px rgba(78,146,217,0.2); }
+  .child-card.associate:hover { box-shadow: 0 6px 20px rgba(111,165,114,0.2); }
+
+  .child-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .child-ticker {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .subsidiary .child-ticker { color: var(--subsidiary); }
+  .associate .child-ticker { color: var(--associate); }
+
+  .child-pct {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+  .child-pct .small { font-size: 10px; color: var(--text-dim); margin-right: 2px; }
+
+  .child-name {
+    font-size: 11px;
+    color: var(--text);
+    line-height: 1.4;
+    margin-bottom: 8px;
+    min-height: 30px;
+  }
+
+  .child-capital {
+    font-size: 10px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-top: 1px solid var(--border);
+    padding-top: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .child-capital strong {
+    color: var(--text);
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+    font-size: 12px;
+  }
+
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(4px);
+    z-index: 50;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s;
+  }
+  .modal-overlay.open {
+    opacity: 1;
+    pointer-events: all;
+  }
+  .modal {
+    position: fixed;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%) scale(0.95);
+    width: min(90vw, 540px);
+    max-height: 85vh;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    z-index: 51;
+    overflow-y: auto;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+  }
+  .modal.open {
+    opacity: 1;
+    pointer-events: all;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  .modal-close {
+    position: sticky;
+    top: 12px;
+    margin-left: calc(100% - 44px);
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 18px;
+    transition: all 0.2s;
+    z-index: 2;
+  }
+  .modal-close:hover {
+    background: var(--accent);
+    color: var(--bg);
+  }
+  .modal-content { padding: 0 28px 28px; margin-top: -32px; }
+
+  .panel-tag {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 3px;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 600;
+    margin-bottom: 14px;
+  }
+  .tag-parent { background: rgba(212,161,74,0.18); color: var(--parent); border: 1px solid var(--parent); }
+  .tag-subsidiary { background: rgba(78,146,217,0.15); color: var(--subsidiary); border: 1px solid var(--subsidiary); }
+  .tag-associate { background: rgba(111,165,114,0.15); color: var(--associate); border: 1px solid var(--associate); }
+
+  .modal h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1.25;
+    margin-bottom: 4px;
+  }
+  .modal .trade-name {
+    color: var(--accent);
+    font-style: italic;
+    font-size: 13px;
+    margin-bottom: 20px;
+  }
+  .info-block {
+    margin-bottom: 14px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .info-block:last-child { border: none; }
+  .info-label {
+    font-size: 10px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 5px;
+    font-weight: 500;
+  }
+  .info-value {
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .info-value.highlight {
+    color: var(--accent);
+    font-size: 18px;
+    font-weight: 600;
+    font-family: 'Cormorant Garamond', serif;
+  }
+  .ownership-bar {
+    height: 6px;
+    background: var(--panel-2);
+    border-radius: 3px;
+    margin-top: 8px;
+    overflow: hidden;
+  }
+  .ownership-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent-2), var(--accent));
+    transition: width 0.6s ease;
+  }
+
+  @media (max-width: 600px) {
+    .children-grid { grid-template-columns: 1fr; }
+    .legend { gap: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Tập đoàn <span>TRANSIMEX</span> — Cấu trúc Sở hữu</h1>
+  <p>Hierarchical chart phân cấp theo vốn điều lệ • Click vào từng công ty để xem chi tiết</p>
+</div>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background: var(--parent)"></div>Công ty mẹ</div>
+  <div class="legend-item"><div class="legend-dot" style="background: var(--subsidiary)"></div>Công ty con (&gt;50%)</div>
+  <div class="legend-item"><div class="legend-dot" style="background: var(--associate)"></div>Công ty liên kết (&lt;50%)</div>
+</div>
+
+<div class="parent-row">
+  <div class="parent-card" id="parent-card">
+    <div class="ticker">TMS</div>
+    <div class="name">Công ty Cổ phần Transimex</div>
+    <div class="capital">VĐL: 1.727,34 tỷ VNĐ</div>
+  </div>
+</div>
+
+<div class="connector-trunk"></div>
+
+<div class="section">
+  <div class="section-title subsidiary">━━ Công ty con ━━</div>
+  <div class="section-subtitle">Sở hữu trên 50% • Sắp xếp theo Vốn điều lệ giảm dần</div>
+  <div class="children-grid" id="subsidiary-grid"></div>
+</div>
+
+<div class="section-divider"></div>
+
+<div class="section">
+  <div class="section-title associate">━━ Công ty liên kết ━━</div>
+  <div class="section-subtitle">Sở hữu dưới 50% • Sắp xếp theo Vốn điều lệ giảm dần</div>
+  <div class="children-grid" id="associate-grid"></div>
+</div>
+
+<div class="modal-overlay" id="overlay"></div>
+<div class="modal" id="modal">
+  <button class="modal-close" id="modal-close">×</button>
+  <div class="modal-content" id="modal-content"></div>
+</div>
+
+<script>
+const data = {
+  parent: {
+    name: "CÔNG TY CỔ PHẦN TRANSIMEX",
+    short: "TMS",
+    trade: "TRANSIMEX CORPORATION",
+    type: "parent",
+    capitalText: "1.727,34 tỷ",
+    ownership: 100,
+    hq: "172 Hai Bà Trưng, phường Tân Định, TP. Hồ Chí Minh, Việt Nam",
+    industry: "Logistics tổng thể: Vận tải đường bộ, đường biển, đường hàng không; Kho bãi và lưu giữ hàng hoá; Đại lý tàu biển; Dịch vụ giao nhận; Thủ tục hải quan; Đầu tư tài chính",
+    established: "1983 (tiền thân là Công ty Kho vận Ngoại thương)",
+    listing: "Niêm yết HOSE — Mã CK: TMS",
+    note: "Nhà cung cấp dịch vụ Logistics tổng thể hàng đầu Việt Nam với mạng lưới toàn quốc. Cổ đông lớn nhất nhóm JWD Asia Holding (Singapore) ~23,56% vốn."
+  },
+  children: [
+    { name: "CTCP VINAFREIGHT", short: "VNF", trade: "VINAFREIGHT", type: "subsidiary", capital: 317.16, capitalText: "317,16 tỷ", ownership: 61.04, hq: "Tầng 8, Tòa nhà Phú Nhuận Plaza, 82 Trần Huy Liệu, P. Cầu Kiệu, TP.HCM", industry: "Giao nhận vận tải quốc tế, đại lý hàng không, dịch vụ logistics tích hợp", listing: "UPCoM — VNF", note: "Công ty con quan trọng — đối tác chiến lược của TMS từ 2012." },
+    { name: "CTCP TRANSIMEX LOGISTICS", short: "TOT", trade: "TMS TRANS", type: "subsidiary", capital: 200, capitalText: "200 tỷ", ownership: 83.37, hq: "Tầng 2 - Toà nhà Phú Nhuận Plaza, 82 Trần Huy Liệu, P. Cầu Kiệu, TP.HCM", industry: "Vận tải hàng hoá đường bộ, ven biển, viễn dương, đường thuỷ nội địa; Bốc xếp hàng hoá; Lưu giữ hàng hoá; Dịch vụ đóng gói", listing: "UPCoM — TOT", note: "Công ty con cốt lõi mảng vận tải." },
+    { name: "CTCP CẢNG TRANSIMEX", short: "TMS PORT", trade: "TRANSIMEX PORT", type: "subsidiary", capital: 200, capitalText: "~200 tỷ (ước tính)", ownership: 51, hq: "429/8 đường Song Hành Hà Nội, KP 52, P. Thủ Đức, TP. Hồ Chí Minh", industry: "Khai thác cảng nội địa (ICD), bốc xếp container, dịch vụ cảng biển", note: "Vận hành ICD Transimex tại Thủ Đức. Đã ký MOU thuê đất KCN Lộc An – Bình Sơn (11/2025) để mở rộng." },
+    { name: "CTCP LOGISTICS LONG AN", short: "LAL", trade: "LONG AN LOGISTICS", type: "subsidiary", capital: 150, capitalText: "~150 tỷ (ước tính)", ownership: 51, hq: "Lô E2-E3, Đường VL7, KCN Vĩnh Lộc 2, xã Mỹ Yên, tỉnh Tây Ninh", industry: "Dịch vụ kho lạnh chuỗi cung ứng (cold chain), logistics tích hợp", note: "Hợp tác cùng Cholimex và Vinafreight (12/2019) — Trung tâm Logistics Vĩnh Lộc 6 ha, 70.000 m² kho." },
+    { name: "CTCP DV LOGISTICS THĂNG LONG", short: "TLG", trade: "THANG LONG LOGISTICS", type: "subsidiary", capital: 100, capitalText: "100 tỷ", ownership: 52.78, hq: "Khu vực phía Bắc, Việt Nam", industry: "Dịch vụ logistics, kho bãi, vận tải hàng hoá", note: "Mở rộng mạng lưới logistics tại miền Bắc Việt Nam." },
+    { name: "CTCP TRANSIMEX SHIPPING", short: "TMS SHIP", trade: "TRANSIMEX SHIPPING", type: "subsidiary", capital: 100, capitalText: "~100 tỷ (ước tính)", ownership: 51, hq: "Tầng 6 Toà nhà Transco, Số 05 lô 2B Khu đô thị mới Ngã 5 Sân bay Cát Bi, P. Ngô Quyền, Hải Phòng", industry: "Vận tải biển, đại lý hàng hải, vận chuyển container", note: "Phụ trách hoạt động vận tải biển khu vực phía Bắc." },
+    { name: "CTCP DV VẬN TẢI VÀ THƯƠNG MẠI", short: "TJC", trade: "TJC", type: "subsidiary", capital: 95, capitalText: "~95 tỷ (ước tính)", ownership: 57.64, hq: "Việt Nam", industry: "Dịch vụ vận tải biển, thương mại, đại lý hàng hải", listing: "HNX — TJC", note: "Sở hữu 4.956.660 cổ phiếu (57,64%)." },
+    { name: "CT TNHH MTV TT PHÂN PHỐI TRANSIMEX", short: "TMS DC", trade: "TRANSIMEX DC", type: "subsidiary", capital: 80, capitalText: "80 tỷ", ownership: 100, hq: "Đường số 23, KCN Sóng Thần 2, P. Tân Đông Hiệp, TP. HCM", industry: "Kinh doanh dịch vụ kho phân phối hàng hoá; Dịch vụ bao bì, đóng gói, phân phối hàng hoá", note: "100% vốn TMS. TT phân phối 18.000 m² tại KCN Sóng Thần 2, thành lập 09/2012." },
+    { name: "CT TNHH MTV VẬN TẢI TRANSIMEX", short: "TMS-TRUCK", trade: "TRANSIMEX TRUCKING", type: "subsidiary", capital: 55, capitalText: "55 tỷ", ownership: 75.48, hq: "TP. Hồ Chí Minh, Việt Nam", industry: "Dịch vụ vận tải hàng hoá đường bộ, vận tải container", note: "Vốn góp 41,5 tỷ VNĐ. Phụ trách đội xe vận tải đường bộ." },
+    { name: "CT TNHH MTV BẤT ĐỘNG SẢN TRANSIMEX", short: "TMS-PROPERTY", trade: "TMS-PROPERTY", type: "subsidiary", capital: 54.95, capitalText: "54,95 tỷ", ownership: 100, hq: "172 Hai Bà Trưng, phường Tân Định, TP. Hồ Chí Minh", industry: "Kinh doanh bất động sản; Lưu giữ hàng hoá; Vệ sinh nhà cửa; Dịch vụ chăm sóc cảnh quan; Cho thuê thiết bị văn phòng; Chuyển phát", note: "100% vốn TMS. Quản lý vận hành toà nhà TMS Building và các tài sản BĐS của tập đoàn." },
+    { name: "CT TNHH MTV TRANSIMEX HI-TECH PARK LOGISTICS", short: "TMS SHTP", trade: "TRANSIMEX SHTP LOGISTICS", type: "subsidiary", capital: 50, capitalText: "~50 tỷ (ước tính)", ownership: 100, hq: "Lô BT, Đường D2, Khu công nghệ cao TP.HCM, P. Tăng Nhơn Phú, TP. HCM", industry: "Vận tải hàng hoá đường bộ, đường biển, đường hàng không; Hoạt động hỗ trợ vận tải; Kho bãi và lưu giữ hàng hoá", note: "100% vốn TMS. Vận hành Trung tâm Logistics SHTP (100.000 m²) tại Khu CNC TP.HCM — gồm kho ngoại quan, kho lạnh/mát, bãi container rỗng." },
+
+    { name: "CTCP XNK VÀ ĐẦU TƯ CHỢ LỚN", short: "CLX", trade: "CHOLIMEX", type: "associate", capital: 866, capitalText: "866 tỷ", ownership: 30.11, hq: "TP. Hồ Chí Minh, Việt Nam", industry: "Xuất nhập khẩu, đầu tư, kinh doanh thực phẩm, KCN Vĩnh Lộc", listing: "UPCoM — CLX", note: "Vốn góp 260,74 tỷ VNĐ. Liên kết chiến lược — đối tác trong Trung tâm Logistics Vĩnh Lộc." },
+    { name: "CTCP VẬN TẢI VÀ XẾP DỠ HẢI AN", short: "HAH", trade: "HẢI AN", type: "associate", capital: 488, capitalText: "488 tỷ", ownership: 20, hq: "Hải Phòng, Việt Nam", industry: "Vận tải biển container, khai thác cảng, dịch vụ hậu cần cảng", listing: "HOSE — HAH", note: "Vốn góp 97,6 tỷ VNĐ. Tham gia góp vốn từ 08/2015." },
+    { name: "CTCP CẢNG ĐỒNG NAI", short: "PDN", trade: "PDN", type: "associate", capital: 200, capitalText: "~200 tỷ", ownership: 9, hq: "Đồng Nai, Việt Nam", industry: "Khai thác cảng biển, dịch vụ logistics cảng, bốc xếp hàng hoá", listing: "HOSE — PDN", note: "Sở hữu 4.999.170 cổ phiếu (9%)." },
+    { name: "CTCP GIAO NHẬN VẬN TẢI NGOẠI THƯƠNG", short: "VNT", trade: "VINATRANS HÀ NỘI", type: "associate", capital: 167, capitalText: "~167 tỷ", ownership: 22.33, hq: "Hà Nội, Việt Nam", industry: "Giao nhận vận tải quốc tế, dịch vụ logistics, đại lý hàng hoá XNK", listing: "HNX — VNT", note: "Sở hữu 3.717.170 cổ phiếu (22,33%)." },
+    { name: "CTCP CUNG ỨNG VÀ DV KỸ THUẬT HÀNG HẢI", short: "MAC", trade: "MAC", type: "associate", capital: 151.4, capitalText: "151,4 tỷ", ownership: 15, hq: "Hải Phòng, Việt Nam", industry: "Cung ứng vật tư hàng hải, dịch vụ kỹ thuật tàu biển, sửa chữa hàng hải", listing: "HNX — MAC", note: "" },
+    { name: "CTCP THUỶ ĐẶC SẢN", short: "SPV", trade: "SEASPIMEX", type: "associate", capital: 108, capitalText: "~108 tỷ", ownership: 21.85, hq: "TP. Hồ Chí Minh, Việt Nam", industry: "Chế biến và xuất khẩu thuỷ đặc sản, đông lạnh, dịch vụ kho lạnh", listing: "UPCoM — SPV", note: "Sở hữu 2.359.900 cổ phiếu (21,85%)." },
+    { name: "CTCP GIAO NHẬN VẬN TẢI MIỀN TRUNG", short: "VMT", trade: "VINATRANS MIỀN TRUNG", type: "associate", capital: 60, capitalText: "~60 tỷ", ownership: 22.49, hq: "Miền Trung, Việt Nam", industry: "Giao nhận vận tải, dịch vụ logistics khu vực miền Trung", listing: "UPCoM — VMT", note: "Sở hữu 1.381.497 cổ phiếu (22,49%)." },
+    { name: "CTCP CHUỖI CUNG ỨNG AP", short: "APSC", trade: "APSC", type: "associate", capital: 50, capitalText: "~50 tỷ", ownership: 25, hq: "Số 06 Đại lộ Dân Chủ, KCN VSIP IIA, P. Vĩnh Tân, TP. HCM", industry: "Dịch vụ chuỗi cung ứng tích hợp, kho vận, phân phối", note: "Đối tác liên kết trong chuỗi cung ứng tích hợp tại VSIP." }
+  ]
+};
+
+const subs = data.children.filter(c => c.type === 'subsidiary').sort((a,b) => b.capital - a.capital);
+const assocs = data.children.filter(c => c.type === 'associate').sort((a,b) => b.capital - a.capital);
+
+function renderCard(item) {
+  const card = document.createElement('div');
+  card.className = 'child-card ' + item.type;
+  card.innerHTML =
+    '<div class="child-header">' +
+      '<div class="child-ticker">' + item.short + '</div>' +
+      '<div class="child-pct"><span class="small">★</span>' + item.ownership + '%</div>' +
+    '</div>' +
+    '<div class="child-name">' + item.name + '</div>' +
+    '<div class="child-capital">' +
+      '<span>VĐL</span>' +
+      '<strong>' + item.capitalText + '</strong>' +
+    '</div>';
+  card.addEventListener('click', () => openModal(item));
+  return card;
+}
+
+const subGrid = document.getElementById('subsidiary-grid');
+const assocGrid = document.getElementById('associate-grid');
+subs.forEach(item => subGrid.appendChild(renderCard(item)));
+assocs.forEach(item => assocGrid.appendChild(renderCard(item)));
+
+document.getElementById('parent-card').addEventListener('click', () => openModal(data.parent));
+
+const modal = document.getElementById('modal');
+const overlay = document.getElementById('overlay');
+const modalContent = document.getElementById('modal-content');
+
+function openModal(d) {
+  const tagClass = d.type === 'parent' ? 'tag-parent' : (d.type === 'subsidiary' ? 'tag-subsidiary' : 'tag-associate');
+  const tagText = d.type === 'parent' ? 'Công ty mẹ' : (d.type === 'subsidiary' ? 'Công ty con (>50%)' : 'Công ty liên kết (<50%)');
+
+  let html = '<span class="panel-tag ' + tagClass + '">' + tagText + '</span>';
+  html += '<h2>' + d.name + '</h2>';
+  html += '<div class="trade-name">' + d.trade + (d.short && d.short !== d.trade ? ' • ' + d.short : '') + '</div>';
+  html += '<div class="info-block"><div class="info-label">Vốn điều lệ</div><div class="info-value highlight">' + d.capitalText + ' VNĐ</div></div>';
+
+  if (d.type !== 'parent') {
+    html += '<div class="info-block"><div class="info-label">Tỷ lệ sở hữu của TMS</div><div class="info-value highlight">' + d.ownership + '%</div><div class="ownership-bar"><div class="ownership-fill" style="width: ' + d.ownership + '%"></div></div></div>';
+  }
+
+  html += '<div class="info-block"><div class="info-label">Trụ sở chính</div><div class="info-value">' + d.hq + '</div></div>';
+  html += '<div class="info-block"><div class="info-label">Ngành nghề kinh doanh</div><div class="info-value">' + d.industry + '</div></div>';
+
+  if (d.established) html += '<div class="info-block"><div class="info-label">Thành lập</div><div class="info-value">' + d.established + '</div></div>';
+  if (d.listing) html += '<div class="info-block"><div class="info-label">Niêm yết</div><div class="info-value">' + d.listing + '</div></div>';
+  if (d.note) html += '<div class="info-block"><div class="info-label">Ghi chú</div><div class="info-value">' + d.note + '</div></div>';
+
+  modalContent.innerHTML = html;
+  modal.classList.add('open');
+  overlay.classList.add('open');
+}
+
+function closeModal() {
+  modal.classList.remove('open');
+  overlay.classList.remove('open');
+}
+
+document.getElementById('modal-close').addEventListener('click', closeModal);
+overlay.addEventListener('click', closeModal);
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+</script>
+
+</body>
+</html>
